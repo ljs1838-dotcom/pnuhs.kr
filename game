@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>랜덤 숫자 뽑기 및 기록</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes pulse-custom {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-pulse-custom {
+            animation: pulse-custom 0.3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-3xl shadow-xl p-6 sm:p-8 w-full max-w-lg border border-gray-100">
+        <!-- 헤더 -->
+        <div class="text-center mb-6">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-2">🎲 랜덤 숫자 뽑기 & 기록</h1>
+            <p class="text-gray-500 text-sm">중복 없이 숫자를 뽑고 기록을 확인하세요!</p>
+        </div>
+
+        <!-- 설정 입력 폼 -->
+        <div class="space-y-4 mb-6">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">최소값</label>
+                    <input type="number" id="minVal" value="1" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-bold text-gray-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">최대값</label>
+                    <input type="number" id="maxVal" value="45" class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-bold text-gray-700">
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button id="applyBtn" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2.5 rounded-xl transition text-sm">
+                    범위 적용/초기화
+                </button>
+            </div>
+        </div>
+
+        <!-- 결과 출력 영역 -->
+        <div class="bg-indigo-50 rounded-2xl p-6 text-center mb-6 min-h-[120px] flex flex-col items-center justify-center border border-indigo-100 shadow-inner">
+            <span id="resultLabel" class="text-xs uppercase tracking-wider text-indigo-400 font-bold mb-1">방금 뽑은 숫자</span>
+            <div id="resultDisplay" class="text-4xl sm:text-5xl font-black text-indigo-600 tracking-tight">-</div>
+        </div>
+
+        <!-- 실행 버튼 -->
+        <div class="flex gap-3 mb-6">
+            <button id="drawBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl transition duration-200 shadow-lg shadow-indigo-200 active:scale-95 cursor-pointer">
+                숫자 뽑기!
+            </button>
+            <button id="resetBtn" class="bg-rose-100 hover:bg-rose-200 text-rose-600 font-bold px-5 py-3.5 rounded-xl transition duration-200 cursor-pointer text-sm">
+                전체 초기화
+            </button>
+        </div>
+
+        <!-- 뽑힌 기록 영역 -->
+        <div class="border-t border-gray-100 pt-4">
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="text-xs font-bold text-gray-500 uppercase tracking-wider">뽑힌 기록</h3>
+                <span id="remainingInfo" class="text-xs font-medium text-gray-400">남은 숫자: 0개</span>
+            </div>
+            <div id="historyList" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1">
+                <span class="text-sm text-gray-400 italic">아직 뽑힌 숫자가 없습니다.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 커스텀 알림창 -->
+    <div id="customModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl">
+            <h3 id="modalTitle" class="text-lg font-bold text-gray-800 mb-2">알림</h3>
+            <p id="modalMessage" class="text-sm text-gray-600 mb-4">메시지 내용</p>
+            <button onclick="closeModal()" class="w-full bg-indigo-600 text-white font-semibold py-2.5 rounded-xl hover:bg-indigo-700 transition">확인</button>
+        </div>
+    </div>
+
+    <script>
+        const minValInput = document.getElementById('minVal');
+        const maxValInput = document.getElementById('maxVal');
+        const applyBtn = document.getElementById('applyBtn');
+        const drawBtn = document.getElementById('drawBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const historyList = document.getElementById('historyList');
+        const remainingInfo = document.getElementById('remainingInfo');
+        const customModal = document.getElementById('customModal');
+        const modalMessage = document.getElementById('modalMessage');
+
+        let availablePool = [];
+        let history = [];
+
+        function showAlert(msg) {
+            modalMessage.textContent = msg;
+            customModal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+            customModal.classList.add('hidden');
+        }
+
+        // 범위 초기화 및 설정 함수
+        function initPool() {
+            const min = parseInt(minValInput.value);
+            const max = parseInt(maxValInput.value);
+
+            if (isNaN(min) || isNaN(max)) {
+                showAlert('최소값과 최대값을 올바르게 입력해주세요.');
+                return false;
+            }
+
+            if (min > max) {
+                showAlert('최소값은 최대값보다 클 수 없습니다.');
+                return false;
+            }
+
+            if ((max - min + 1) > 1000) {
+                showAlert('범위는 최대 1,000개까지만 설정 가능합니다.');
+                return false;
+            }
+
+            availablePool = [];
+            for (let i = min; i <= max; i++) {
+                availablePool.push(i);
+            }
+            
+            // Fisher-Yates 셔플로 풀 섞기
+            for (let i = availablePool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [availablePool[i], availablePool[j]] = [availablePool[j], availablePool[i]];
+            }
+
+            history = [];
+            updateUI();
+            return true;
+        }
+
+        function updateUI() {
+            const min = parseInt(minValInput.value);
+            const max = parseInt(maxValInput.value);
+            const totalCount = max - min + 1;
+            const remainingCount = availablePool.length;
+
+            remainingInfo.textContent = `남은 숫자: ${remainingCount} / ${totalCount}개`;
+
+            if (history.length === 0) {
+                historyList.innerHTML = '<span class="text-sm text-gray-400 italic">아직 뽑힌 숫자가 없습니다.</span>';
+                resultDisplay.textContent = '-';
+            } else {
+                historyList.innerHTML = '';
+                history.forEach((num, index) => {
+                    const badge = document.createElement('div');
+                    // 가장 최근에 뽑힌 숫자를 강조
+                    if (index === history.length - 1) {
+                        badge.className = 'bg-indigo-600 text-white font-bold w-10 h-10 rounded-full flex items-center justify-center text-sm shadow-md ring-2 ring-indigo-300';
+                    } else {
+                        badge.className = 'bg-gray-100 text-gray-600 font-semibold w-10 h-10 rounded-full flex items-center justify-center text-sm';
+                    }
+                    badge.textContent = num;
+                    historyList.appendChild(badge);
+                });
+            }
+        }
+
+        // 페이지 로드 시 초기화 실행
+        initPool();
+
+        applyBtn.addEventListener('click', () => {
+            if (initPool()) {
+                showAlert('설정한 범위로 초기화되었습니다.');
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            initPool();
+        });
+
+        drawBtn.addEventListener('click', () => {
+            if (availablePool.length === 0) {
+                showAlert('모든 숫자를 다 뽑았습니다! 초기화 후 다시 시도해주세요.');
+                return;
+            }
+
+            drawBtn.disabled = true;
+            resultDisplay.classList.add('animate-pulse-custom');
+
+            // 애니메이션 효과
+            let counter = 0;
+            const interval = setInterval(() => {
+                const randomTemp = Math.floor(Math.random() * 100) + 1;
+                resultDisplay.textContent = randomTemp;
+                counter++;
+
+                if (counter > 12) {
+                    clearInterval(interval);
+                    resultDisplay.classList.remove('animate-pulse-custom');
+                    drawBtn.disabled = false;
+
+                    // 남은 풀에서 하나씩 순차적으로 꺼냄 (이미 셔플되어 있음)
+                    const selectedNum = availablePool.shift();
+                    history.push(selectedNum);
+                    resultDisplay.textContent = selectedNum;
+
+                    updateUI();
+                    
+                    // 스크롤을 기록 하단으로 이동
+                    historyList.scrollTop = historyList.scrollHeight;
+                }
+            }, 40);
+        });
+    </script>
+</body>
+</html>
