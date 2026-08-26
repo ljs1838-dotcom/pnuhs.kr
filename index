@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>공통수학2 - 도형의 방정식</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar for aesthetic */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        
+        /* Math block styling */
+        .math-block {
+            background-color: #f1f5f9;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            overflow-x: auto;
+            margin: 1rem 0;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200">
+
+    <header class="bg-gradient-to-br from-blue-600 to-indigo-700 text-white py-16 px-4 shadow-lg">
+        <div class="max-w-5xl mx-auto text-center">
+            <span class="bg-blue-500 text-blue-50 px-3 py-1 rounded-full text-sm font-semibold tracking-wider mb-4 inline-block">고등학교 공통수학2</span>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight leading-tight">평면좌표와 직선의 방정식</h1>
+            <p class="text-lg md:text-xl text-blue-100 max-w-2xl mx-auto font-light leading-relaxed">
+                "대수를 기하에 적용하는 좌표 기하는 데카르트의 이름이 영원히 남아 있게 했다."<br>
+                <span class="text-sm opacity-80">- 기하학적 문제를 대수적 식으로 해결하는 해석기하학의 세계로 초대합니다.</span>
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Card 1: 평면좌표 (Coordinates) -->
+            <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 overflow-hidden flex flex-col">
+                <div class="h-2 bg-blue-500 w-full"></div>
+                <div class="p-6 flex-grow">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-blue-100 text-blue-600 p-2 rounded-lg mr-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">1. 평면좌표</h2>
+                    </div>
+                    <p class="text-slate-600 mb-2">두 점 사이의 거리와 선분의 내분점을 좌표로 표현합니다. 기하학적 길이를 대수적으로 계산할 수 있습니다.</p>
+                    
+                    <div class="math-block">
+                        \( \overline{AB} = \sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2} \)
+                    </div>
+                    <div class="math-block text-sm">
+                        내분점 \( P \): \( \left( \frac{mx_2 + nx_1}{m+n}, \frac{my_2 + ny_1}{m+n} \right) \)
+                    </div>
+
+                    <!-- Interactive Tool -->
+                    <div class="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-semibold text-sm text-slate-700 mb-3 flex items-center">✨ 인터랙티브: 두 점 사이의 거리 구하기</h3>
+                        <div class="flex gap-2 items-center mb-2">
+                            <span>A(</span>
+                            <input type="number" id="x1" value="1" class="w-16 px-2 py-1 text-center border rounded focus:ring-2 focus:ring-blue-400 outline-none"><span>,</span>
+                            <input type="number" id="y1" value="2" class="w-16 px-2 py-1 text-center border rounded focus:ring-2 focus:ring-blue-400 outline-none"><span>)</span>
+                        </div>
+                        <div class="flex gap-2 items-center mb-3">
+                            <span>B(</span>
+                            <input type="number" id="x2" value="4" class="w-16 px-2 py-1 text-center border rounded focus:ring-2 focus:ring-blue-400 outline-none"><span>,</span>
+                            <input type="number" id="y2" value="6" class="w-16 px-2 py-1 text-center border rounded focus:ring-2 focus:ring-blue-400 outline-none"><span>)</span>
+                        </div>
+                        <button onclick="calcDistance()" class="w-full bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium py-2 rounded transition-colors">거리 계산하기</button>
+                        <div id="dist-result" class="mt-3 text-center font-bold text-blue-600 h-6"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: 직선의 방정식 (Equation of a line) -->
+            <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 overflow-hidden flex flex-col">
+                <div class="h-2 bg-emerald-500 w-full"></div>
+                <div class="p-6 flex-grow">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-emerald-100 text-emerald-600 p-2 rounded-lg mr-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 17L17 7M7 7h10v10"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">2. 직선의 방정식</h2>
+                    </div>
+                    <p class="text-slate-600 mb-2">한 점과 기울기가 주어졌을 때, 직선을 방정식으로 표현하는 방법입니다.</p>
+                    
+                    <div class="math-block">
+                        점 \( (x_1, y_1) \)을 지나고 기울기가 \( m \)인 직선:<br><br>
+                        \( y - y_1 = m(x - x_1) \)
+                    </div>
+
+                    <!-- Interactive Tool -->
+                    <div class="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-semibold text-sm text-slate-700 mb-3 flex items-center">✨ 인터랙티브: 직선의 방정식 만들기</h3>
+                        <div class="flex gap-4 items-center mb-3">
+                            <div class="flex flex-col">
+                                <label class="text-xs text-slate-500 mb-1">기울기 (m)</label>
+                                <input type="number" id="slope" value="2" class="w-20 px-2 py-1 text-center border rounded focus:ring-2 focus:ring-emerald-400 outline-none">
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="text-xs text-slate-500 mb-1">지나는 점 (x₁, y₁)</label>
+                                <div class="flex items-center gap-1">
+                                    <span>(</span>
+                                    <input type="number" id="px" value="3" class="w-12 px-1 py-1 text-center border rounded focus:ring-2 focus:ring-emerald-400 outline-none"><span>,</span>
+                                    <input type="number" id="py" value="-4" class="w-12 px-1 py-1 text-center border rounded focus:ring-2 focus:ring-emerald-400 outline-none"><span>)</span>
+                                </div>
+                            </div>
+                        </div>
+                        <button onclick="calcLine()" class="w-full bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-medium py-2 rounded transition-colors">방정식 구하기</button>
+                        <div id="line-result" class="mt-3 text-center font-bold text-emerald-600 h-6"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: 직선의 위치관계 -->
+            <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 overflow-hidden flex flex-col">
+                <div class="h-2 bg-purple-500 w-full"></div>
+                <div class="p-6 flex-grow">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-purple-100 text-purple-600 p-2 rounded-lg mr-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">3. 직선의 위치 관계</h2>
+                    </div>
+                    <p class="text-slate-600 mb-2">두 직선이 평행하거나 수직일 때, 기울기 사이에 특별한 규칙이 성립합니다.</p>
+                    
+                    <div class="grid grid-cols-2 gap-2 mt-4">
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="font-bold text-purple-700 text-sm mb-1">평행 조건 (//)</div>
+                            <div>\( m = m' \)</div>
+                            <div class="text-xs text-slate-500 mt-1">(y절편은 다름)</div>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-lg text-center">
+                            <div class="font-bold text-purple-700 text-sm mb-1">수직 조건 (⊥)</div>
+                            <div>\( m \times m' = -1 \)</div>
+                            <div class="text-xs text-slate-500 mt-1">(\( m' = -1/m \))</div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Tool -->
+                    <div class="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-semibold text-sm text-slate-700 mb-3 flex items-center">✨ 인터랙티브: 기준 직선 \( y = 2x + 1 \)</h3>
+                        <p class="text-sm text-slate-600 mb-2">점 ( <input type="number" id="rel_x" value="2" class="w-12 px-1 text-center border rounded"> , <input type="number" id="rel_y" value="3" class="w-12 px-1 text-center border rounded"> )를 지나면서...</p>
+                        
+                        <div class="grid grid-cols-2 gap-2 mt-2">
+                            <button onclick="calcRelation('parallel')" class="bg-purple-100 hover:bg-purple-200 text-purple-700 text-sm font-medium py-2 rounded transition-colors">평행한 직선은?</button>
+                            <button onclick="calcRelation('perpendicular')" class="bg-purple-100 hover:bg-purple-200 text-purple-700 text-sm font-medium py-2 rounded transition-colors">수직인 직선은?</button>
+                        </div>
+                        <div id="rel-result" class="mt-3 text-center font-bold text-purple-600 h-6"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 4: 점과 직선 사이의 거리 -->
+            <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow duration-300 border border-slate-100 overflow-hidden flex flex-col">
+                <div class="h-2 bg-rose-500 w-full"></div>
+                <div class="p-6 flex-grow">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-rose-100 text-rose-600 p-2 rounded-lg mr-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-slate-800">4. 점과 직선 사이의 거리</h2>
+                    </div>
+                    <p class="text-slate-600 mb-2">점 \( (x_1, y_1) \)에서 직선 \( ax + by + c = 0 \)에 내린 수선의 발까지의 최단 거리입니다.</p>
+                    
+                    <div class="math-block">
+                        \( d = \frac{|ax_1 + by_1 + c|}{\sqrt{a^2 + b^2}} \)
+                    </div>
+
+                    <!-- Interactive Tool -->
+                    <div class="mt-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-semibold text-sm text-slate-700 mb-3 flex items-center">✨ 인터랙티브: 거리 구하기</h3>
+                        
+                        <div class="flex flex-col gap-2 mb-3">
+                            <div class="flex items-center text-sm gap-2">
+                                <span class="w-10">직선:</span>
+                                <input type="number" id="line_a" value="3" class="w-12 px-1 text-center border rounded"> \(x +\)
+                                <input type="number" id="line_b" value="4" class="w-12 px-1 text-center border rounded"> \(y +\)
+                                <input type="number" id="line_c" value="-5" class="w-14 px-1 text-center border rounded"> \(= 0\)
+                            </div>
+                            <div class="flex items-center text-sm gap-2 mt-1">
+                                <span class="w-10">점 P:</span>
+                                <span>(</span>
+                                <input type="number" id="pt_x" value="2" class="w-12 px-1 text-center border rounded"><span>,</span>
+                                <input type="number" id="pt_y" value="1" class="w-12 px-1 text-center border rounded"><span>)</span>
+                            </div>
+                        </div>
+
+                        <button onclick="calcPointLineDist()" class="w-full bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium py-2 rounded transition-colors">최단 거리 계산</button>
+                        <div id="dist-line-result" class="mt-3 text-center font-bold text-rose-600 h-6"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center text-sm mt-8">
+        <p>본 자료는 "미래엔 공통수학2 지도서 1-1 평면좌표와 직선의 방정식"을 바탕으로 구성된 인터랙티브 교육 자료입니다.</p>
+        <p class="mt-2">© 2024 Math Interactive Web</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '\\(', right: '\\)', display: false}
+                ],
+                throwOnError : false
+            });
+        });
+
+        
+        // 1. Distance between two points
+        function calcDistance() {
+            const x1 = parseFloat(document.getElementById('x1').value) || 0;
+            const y1 = parseFloat(document.getElementById('y1').value) || 0;
+            const x2 = parseFloat(document.getElementById('x2').value) || 0;
+            const y2 = parseFloat(document.getElementById('y2').value) || 0;
+            
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const distSquared = dx*dx + dy*dy;
+            const dist = Math.sqrt(distSquared);
+            
+            let resultText = "";
+            if (Number.isInteger(dist)) {
+                resultText = `거리 = ${dist}`;
+            } else {
+                resultText = `거리 = √${distSquared} ≈ ${dist.toFixed(2)}`;
+            }
+            
+            document.getElementById('dist-result').innerText = resultText;
+        }
+
+        // 2. Equation of a Line
+        function calcLine() {
+            const m = parseFloat(document.getElementById('slope').value) || 0;
+            const px = parseFloat(document.getElementById('px').value) || 0;
+            const py = parseFloat(document.getElementById('py').value) || 0;
+            
+            // y - y1 = m(x - x1) => y = mx - m*x1 + y1
+            const y_intercept = (-m * px) + py;
+            
+            let eq = `y = ${m}x`;
+            if (y_intercept > 0) eq += ` + ${y_intercept}`;
+            else if (y_intercept < 0) eq += ` - ${Math.abs(y_intercept)}`;
+            // if y_intercept == 0, omit it
+            
+            document.getElementById('line-result').innerText = `완성된 방정식: ${eq}`;
+        }
+
+        // 3. Positional Relationship
+        function calcRelation(type) {
+            // Base line: y = 2x + 1 -> m = 2
+            const baseM = 2; 
+            const px = parseFloat(document.getElementById('rel_x').value) || 0;
+            const py = parseFloat(document.getElementById('rel_y').value) || 0;
+            
+            let m, prefix;
+            if (type === 'parallel') {
+                m = baseM;
+                prefix = '평행한 직선';
+            } else {
+                m = -1 / baseM;
+                prefix = '수직인 직선';
+            }
+            
+            // y - py = m(x - px)  => y = mx - m*px + py
+            let y_intercept = (-m * px) + py;
+            
+            let eq = `y = ${m}x`;
+            if (y_intercept > 0) eq += ` + ${y_intercept}`;
+            else if (y_intercept < 0) eq += ` - ${Math.abs(y_intercept)}`;
+            
+            document.getElementById('rel-result').innerText = `${prefix}: ${eq}`;
+        }
+
+        // 4. Distance between Point and Line
+        function calcPointLineDist() {
+            const a = parseFloat(document.getElementById('line_a').value) || 0;
+            const b = parseFloat(document.getElementById('line_b').value) || 0;
+            const c = parseFloat(document.getElementById('line_c').value) || 0;
+            const x1 = parseFloat(document.getElementById('pt_x').value) || 0;
+            const y1 = parseFloat(document.getElementById('pt_y').value) || 0;
+            
+            if (a === 0 && b === 0) {
+                document.getElementById('dist-line-result').innerText = "올바른 직선의 방정식이 아닙니다.";
+                return;
+            }
+            
+            const numerator = Math.abs(a * x1 + b * y1 + c);
+            const denominatorSquared = a*a + b*b;
+            const denominator = Math.sqrt(denominatorSquared);
+            const dist = numerator / denominator;
+            
+            // Format result beautifully
+            document.getElementById('dist-line-result').innerText = 
+                `거리 = ${numerator} / √${denominatorSquared} ≈ ${dist.toFixed(2)}`;
+        }
+    </script>
+</body>
+</html>
